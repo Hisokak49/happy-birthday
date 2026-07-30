@@ -117,6 +117,12 @@ NAVBAR
 
         </a>
 
+        <a href="#video-memory">
+
+            Video
+
+        </a>
+
         <a href="#gallery">
 
             Gallery
@@ -372,6 +378,43 @@ OUR STORY
 </section>
 
 <!-- ==========================================
+CORE MEMORY (VIDEO)
+=========================================== -->
+
+<section id="video-memory">
+
+    <div class="section-title"
+         data-aos="fade-up">
+
+        <h2>
+
+            Core Memory 🎞️
+
+        </h2>
+
+        <p>
+
+            Some moments are meant to be replayed forever.
+
+        </p>
+
+    </div>
+
+    <div class="video-container"
+         data-aos="zoom-in">
+
+        <video controls preload="metadata" class="memory-video">
+
+            <source src="../assets/images/video1.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+
+        </video>
+
+    </div>
+
+</section>
+
+<!-- ==========================================
 PHOTO GALLERY
 =========================================== -->
 
@@ -398,23 +441,32 @@ PHOTO GALLERY
 
         <!-- Replace these images with your own -->
 
-        <img src="assets/images/photo1.jpg"
-             alt="Memory 1">
+          <img src="../assets/images/photo1.jpeg"
+         alt="Memory 1">
 
-        <img src="assets/images/photo2.jpg"
-             alt="Memory 2">
+          <img src="../assets/images/photo2.jpeg"
+         alt="Memory 2">
 
-        <img src="assets/images/photo3.jpg"
-             alt="Memory 3">
+        <img src="../assets/images/photo3.jpeg"
+         alt="Memory 3">
 
-        <img src="assets/images/photo4.jpg"
-             alt="Memory 4">
+        <img src="../assets/images/photo4.jpeg"
+         alt="Memory 4">
 
-        <img src="assets/images/photo5.jpg"
-             alt="Memory 5">
+        <img src="../assets/images/photo5.jpeg"
+         alt="Memory 5">
 
-        <img src="assets/images/photo6.jpg"
-             alt="Memory 6">
+        <img src="../assets/images/photo6.jpeg"
+         alt="Memory 6">
+
+        <img src="../assets/images/photo7.jpeg"
+         alt="Memory 7">
+
+        <img src="../assets/images/photo8.jpeg"
+         alt="Memory 8">
+
+        <img src="../assets/images/photo9.jpeg"
+         alt="Memory 9">
 
     </div>
 
@@ -522,15 +574,18 @@ MUSIC
 
 <audio id="bgMusic" loop>
 
-    <source src="assets/music/birthday.mp3"
+    <source src="../assets/images/music/bday.mp3"
             type="audio/mp3">
 
 </audio>
 
-<button id="musicBtn">
-
-    🎵
-
+<button id="musicBtn" aria-label="Toggle Background Music">
+    <div class="music-icon">🎵</div>
+    <div class="equalizer">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+    </div>
 </button>
 
 <!-- ==========================================
@@ -576,10 +631,10 @@ BIRTHDAY CAKE
 
     <div class="cake-container">
 
-        <div id="birthdayCake">
-
-            🎂
-
+        <div class="cake-pedestal">
+            <div id="birthdayCake">
+                🎂
+            </div>
         </div>
 
         <p class="cake-text">
@@ -650,10 +705,10 @@ FIREWORK CANVAS
 BACK TO TOP
 =========================================== -->
 
-<button id="topBtn">
-
-    ⬆
-
+<button id="topBtn" aria-label="Scroll to Top">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
 </button>
 
 <!-- ==========================================

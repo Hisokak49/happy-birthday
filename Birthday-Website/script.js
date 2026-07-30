@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /* ==========================================
-   LOADER
+   LOADER & AUTOPLAY
 ========================================== */
 
 window.addEventListener("load", () => {
@@ -38,6 +38,26 @@ window.addEventListener("load", () => {
         setTimeout(() => {
 
             loader.style.display = "none";
+            
+            // Attempt to autoplay music after loading
+            const bgMusic = document.getElementById("bgMusic");
+            const mBtn = document.getElementById("musicBtn");
+            
+            if (bgMusic && mBtn) {
+                bgMusic.play().then(() => {
+                    // We need to update the global isPlaying variable defined later
+                    window.isPlaying = true;
+                    
+                    const mIcon = mBtn.querySelector(".music-icon");
+                    if (mIcon) mIcon.innerHTML = "⏸️";
+                    
+                    mBtn.classList.add("playing");
+                }).catch((err) => {
+                    console.warn("Autoplay prevented by browser policy. Prompting user.", err);
+                    // Add a class to draw attention to the play button
+                    mBtn.classList.add("shake-animation");
+                });
+            }
 
         },1000);
 
@@ -277,7 +297,7 @@ console.log("❤️ Birthday Website Loaded Successfully ❤️");
 const music = document.getElementById("bgMusic");
 const musicBtn = document.getElementById("musicBtn");
 
-let isPlaying = false;
+window.isPlaying = false;
 
 function disableMusicButton(reason) {
 
@@ -317,13 +337,18 @@ if (musicBtn && music) {
 
         try {
 
-            if (!isPlaying) {
+            // Remove attention-grabbing shake animation if user interacts
+            musicBtn.classList.remove("shake-animation");
+            
+            const musicIcon = musicBtn.querySelector(".music-icon");
+
+            if (!window.isPlaying) {
 
                 await music.play();
 
-                isPlaying = true;
+                window.isPlaying = true;
 
-                musicBtn.innerHTML = "⏸️";
+                if (musicIcon) musicIcon.innerHTML = "⏸️";
 
                 musicBtn.classList.add("playing");
 
@@ -331,9 +356,9 @@ if (musicBtn && music) {
 
                 music.pause();
 
-                isPlaying = false;
+                window.isPlaying = false;
 
-                musicBtn.innerHTML = "🎵";
+                if (musicIcon) musicIcon.innerHTML = "🎵";
 
                 musicBtn.classList.remove("playing");
 
@@ -449,57 +474,82 @@ if (typingElement) {
 const galleryImages = document.querySelectorAll(".gallery img");
 
 const lightbox = document.createElement("div");
-
 lightbox.id = "lightbox";
+
+const lightboxClose = document.createElement("span");
+lightboxClose.className = "lightbox-close";
+lightboxClose.innerHTML = "&times;";
+
+const lightboxCounter = document.createElement("span");
+lightboxCounter.className = "lightbox-counter";
+
+const lightboxPrev = document.createElement("button");
+lightboxPrev.className = "lightbox-nav lightbox-prev";
+lightboxPrev.innerHTML = "&#10094;";
+
+const lightboxNext = document.createElement("button");
+lightboxNext.className = "lightbox-nav lightbox-next";
+lightboxNext.innerHTML = "&#10095;";
 
 const lightboxImage = document.createElement("img");
 
+lightbox.appendChild(lightboxClose);
+lightbox.appendChild(lightboxCounter);
+lightbox.appendChild(lightboxPrev);
 lightbox.appendChild(lightboxImage);
+lightbox.appendChild(lightboxNext);
 
 document.body.appendChild(lightbox);
 
-function createImageFallbackSrc(label) {
+let currentImageIndex = 0;
 
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="280"><rect width="100%" height="100%" fill="#1a1a1a"/><text x="50%" y="50%" fill="#ffffff" font-family="Poppins, sans-serif" font-size="22" text-anchor="middle" dominant-baseline="middle">${label}</text></svg>`;
-
-    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-
+function updateLightbox(index) {
+    if (index < 0) index = galleryImages.length - 1;
+    if (index >= galleryImages.length) index = 0;
+    currentImageIndex = index;
+    
+    const img = galleryImages[currentImageIndex];
+    lightboxImage.src = img.src;
+    lightboxCounter.textContent = `${currentImageIndex + 1} / ${galleryImages.length}`;
 }
 
-galleryImages.forEach(image => {
+lightboxPrev.addEventListener("click", (e) => {
+    e.stopPropagation();
+    updateLightbox(currentImageIndex - 1);
+});
 
+lightboxNext.addEventListener("click", (e) => {
+    e.stopPropagation();
+    updateLightbox(currentImageIndex + 1);
+});
+
+function createImageFallbackSrc(label) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="280"><rect width="100%" height="100%" fill="#1a1a1a"/><text x="50%" y="50%" fill="#ffffff" font-family="Poppins, sans-serif" font-size="22" text-anchor="middle" dominant-baseline="middle">${label}</text></svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
+galleryImages.forEach((image, index) => {
     image.addEventListener("error", () => {
-
         if (image.dataset.fallbackDone) return;
-
         image.dataset.fallbackDone = "true";
-
         image.alt = "Image unavailable";
-
         image.style.objectFit = "contain";
-
         image.style.background = "rgba(255,255,255,.06)";
-
         image.style.padding = "24px";
-
         image.src = createImageFallbackSrc("Image unavailable");
-
     });
 
     image.addEventListener("click", () => {
-
         lightbox.classList.add("active");
-
-        lightboxImage.src = image.src;
-
+        updateLightbox(index);
     });
-
 });
 
-lightbox.addEventListener("click", () => {
-
-    lightbox.classList.remove("active");
-
+lightbox.addEventListener("click", (e) => {
+    // Only close if clicking outside the image and arrows
+    if (e.target !== lightboxImage && !e.target.classList.contains("lightbox-nav")) {
+        lightbox.classList.remove("active");
+    }
 });
 
 /* ==========================================================
@@ -1879,3 +1929,28 @@ secret.remove();
 ==========================================================*/
 
 console.log("🚀 Version 1.0 Complete");
+
+/* ==========================================================
+   VIDEO AUTOPLAY OBSERVER
+==========================================================*/
+const memoryVideo = document.querySelector(".memory-video");
+
+if (memoryVideo) {
+    const videoObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                // Try to play the video when it comes into view
+                memoryVideo.play().catch(err => {
+                    console.log("Video autoplay blocked by browser policy:", err);
+                });
+            } else {
+                // Pause the video when it goes out of view to save resources
+                memoryVideo.pause();
+            }
+        });
+    }, {
+        threshold: 0.5 // Trigger when 50% of the video is visible
+    });
+    
+    videoObserver.observe(memoryVideo);
+}
